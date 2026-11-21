@@ -24,10 +24,10 @@ The binary serves only when given a port (`PORT=` or `-p`); without one it print
   answer 501 for now.
 - **`tep/net.rb`.** Its `sp_net_*` and `sp_crypto_*` functions live inside Spinel's C runtime. A stand-in provides the
   clock and `Tep::Crypto` on OpenSSL.
-- **FFI.** Spinel's `ffi_func`/`ffi_const`/`ffi_buffer`/`ffi_read_ptr`/`ffi_callback` in `snails-core/database/*.rb`
-  are rewritten to the ffi gem's `attach_function` spelling, which MRI, Spinel and rugaroo all accept. One semantic
-  difference: Spinel turns an Integer into a pointer for a `:ptr` argument (sqlite's `SQLITE_TRANSIENT` is `-1`) and
-  the gem does not, so that slot becomes a pointer-sized `:long`.
+- **FFI: nothing changes.** rugaroo reads Spinel's `ffi_lib`/`ffi_func`/`ffi_const`/`ffi_buffer`/`ffi_read_*`/
+  `ffi_callback` itself (its decision 375), so `snails-core/database/*.rb` compiles as Spinel's source. MRI has no such
+  syntax; this gem's `lib/spinel/ffi.rb` provides it there over the ffi gem, and `snails-rugaroo` puts it on MRI's
+  `RUBYLIB` (never rugaroo's `-I`, where it would be compiled instead of read).
 - **Fixes MRI needs**, each a no-op once Snails has it upstream: `Form::FIELDS` read through a scope although it is a
   private constant (Spinel does not enforce `private_constant`:
   [matz/spinel#12343](https://github.com/matz/spinel/issues/12343)).
@@ -47,5 +47,7 @@ the same under k6 load. See rugaroo's `overrides/snails/` for the harness and th
 
 ```sh
 bundle install
-ruby -Ilib test/ffi_gem_test.rb
+ruby test/spinel_ffi_test.rb
 ```
+
+`snails-rugaroo build` needs a rugaroo that reads Spinel's FFI syntax (decision 375's Snails amendment, 2026-11-21).
