@@ -1,0 +1,19 @@
+#!/usr/bin/env ruby
+# usage: snails-rugaroo build [app_dir] [-o binary]   compile a Snails app with rugaroo (needs rugaroo on PATH, or RUGAROO=path)
+#        snails-rugaroo ruby [app_dir] [-- server args]   run the same prepared app on MRI, to compare against
+require_relative "../lib/snails/rugaroo"
+
+cmd = ARGV.shift
+app = ARGV.first && !ARGV.first.start_with?("-") ? File.expand_path(ARGV.shift) : Dir.pwd
+case cmd
+when "build"
+  out = ARGV[0] == "-o" ? File.expand_path(ARGV[1]) : File.join(app, "build/bin/#{Snails::Rugaroo.app_name(app)}-rugaroo")
+  Snails::Rugaroo.build(app, out, rugaroo: ENV.fetch("RUGAROO", "rugaroo"))
+  puts "built #{out}; run it with PORT=3000 #{out}"
+when "ruby"
+  ARGV.shift if ARGV.first == "--"
+  Snails::Rugaroo.run_mri(app, ARGV)
+else
+  warn File.read(__FILE__).lines[1, 2].map { _1.sub("# ", "") }.join
+  exit 2
+end
