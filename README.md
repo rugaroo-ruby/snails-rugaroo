@@ -1,6 +1,6 @@
 # snails-rugaroo
 
-Compile a [Snails](https://snails-rb.org/) app to one Go binary with [rugaroo](https://github.com/jtarchie/rugaroo),
+Compile a [Snails](https://snails-rb.org/) app to one Go binary with [rugaroo](https://github.com/rugaroo-ruby/rugaroo),
 or run the same app on MRI to compare. Snails is built for the [Spinel](https://github.com/matz/spinel) AOT compiler;
 this gem leaves the app and its `snails-core/` exactly as Spinel builds them and works on a copy in `tmp/rugaroo/`.
 
